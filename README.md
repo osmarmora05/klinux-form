@@ -1,50 +1,63 @@
-# Development
+# K(ali)linux-form
 
-Your new bare-bones project includes minimal organization with a single `main.rs` file and a few assets.
+This project is a simple form written in Rust using the [Dioxus](https://dioxuslabs.com/) framework. I used it as the basis for a lab in the _Seguridad Infórmatica_ class.
 
-```
-project/
-├─ assets/ # Any assets that are used by the app should be placed here
-├─ src/
-│  ├─ main.rs # main.rs is the entry point to your application and currently contains all components for the app
-├─ Cargo.toml # The Cargo.toml file defines the dependencies and feature flags for your project
-```
+The lab consisted of sending data from a form hosted on an Ubuntu server and capturing that traffic from a client machine (initially Kali Linux, though I ultimately used NixOS) using Wireshark.
 
-### Automatic Tailwind (Dioxus 0.7+)
+![form](./screenshots/form.png)
 
-As of Dioxus 0.7, there no longer is a need to manually install tailwind. Simply `dx serve` and you're good to go!
+The main objective was to demonstrate the difference between **unencrypted traffic** and **SSL-encrypted traffic**, showing what information is visible and what becomes hidden.
 
-Automatic tailwind is supported by checking for a file called `tailwind.css` in your app's manifest directory (next to Cargo.toml). To customize the file, use the dioxus.toml:
+The setup involved two machines:
 
-```toml
-[application]
-tailwind_input = "my.css"
-tailwind_output = "assets/out.css" # also customize the location of the out file!
-```
+- **Server (Ubuntu):** hosting and serving the form.
+- **Client (NixOS):** capturing network traffic with Wireshark.
 
-### Tailwind Manual Install
+## Server
 
-To use tailwind plugins or manually customize tailwind, you can can install the Tailwind CLI and use it directly.
+### Setup server
 
-### Tailwind
-1. Install npm: https://docs.npmjs.com/downloading-and-installing-node-js-and-npm
-2. Install the Tailwind CSS CLI: https://tailwindcss.com/docs/installation/tailwind-cli
-3. Run the following command in the root of the project to start the Tailwind CSS compiler:
+## Enable firewall
 
-```bash
-npx @tailwindcss/cli -i ./input.css -o ./assets/tailwind.css --watch
+```sh
+sudo ufw enable
+sudo ufw allow 8080/tcp
 ```
 
-### Serving Your App
+## Run project
 
-Run the following command in the root of your project to start developing with the default platform:
-
-```bash
-dx serve --platform web
+```sh
+git clone https://github.com/osmarmora05/klinux-form
+cd klinux-form
+dx serve --addr 0.0.0.0 --port 8080 #  Make sure to use the server's IP and the same port to allow communication.
 ```
 
-To run for a different platform, use the `--platform platform` flag. E.g.
-```bash
-dx serve --platform desktop
+btw, to obtain HTTPS I used the [cloudflared](https://github.com/cloudflare/cloudflared) Tunnel client.
+
+## Client
+
+`NixOS`
+
+```sh
+nix-env -iA nixos.wireshark
 ```
 
+Run Wireshark with permissions to access the network interface:
+
+```sh
+sudo wireshark &
+```
+
+## Some results from the lab
+
+POST request sent from the form to the `/api/login` endpoint.
+
+![red](./screenshots/red.png)
+
+HTTP traffic captured with Wireshark.
+
+![wireshark-http](./screenshots/wireshark-http.png).
+
+HTTPS traffic captured with Wireshark.
+
+![wireshark-https](./screenshots/wireshark-https.png)
